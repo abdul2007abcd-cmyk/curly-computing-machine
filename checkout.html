@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Checkout — Fresh & Fold</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.383.0/umd/lucide.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cream:#FDFAF5;--cream2:#F7F2E8;--cream3:#EFE8D8;
+  --pebble:#E2D9C8;--stone:#C8BBAA;
+  --sage:#6B8F71;--sage-light:#EFF5F0;--sage-mid:#B8D4BB;--sage-deep:#3D6142;
+  --ink:#1C1410;--ink2:#3D3028;--muted:#8B7D6B;--hint:#B5A898;--white:#fff;
+  --gold:#C9963A;--gold-light:#FBF3E3;--gold-mid:#F0D9A8;
+  --danger:#C0392B;--danger-light:#FDECEA;
+  --r:8px;--r-lg:16px;--r-xl:24px;--r-2xl:36px;
+  --sh-sm:0 1px 3px rgba(28,20,16,.06),0 1px 2px rgba(28,20,16,.04);
+  --sh:0 4px 16px rgba(28,20,16,.08),0 2px 6px rgba(28,20,16,.05);
+  --sh-lg:0 12px 40px rgba(28,20,16,.12),0 4px 16px rgba(28,20,16,.06);
+  --nav-h:64px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--cream);color:var(--ink);line-height:1.6;overflow-x:hidden;min-height:100vh}
+
+/* ══ NAV ══ */
+nav{
+  position:sticky;top:0;z-index:200;height:var(--nav-h);
+  background:rgba(253,250,245,.92);backdrop-filter:blur(20px) saturate(1.4);
+  border-bottom:1px solid var(--pebble);padding:0 1.5rem;
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+}
+.nav-brand{display:flex;align-items:center;gap:11px;text-decoration:none;flex-shrink:0}
+.nav-logo{width:36px;height:36px;border-radius:10px;background:var(--sage-light);display:flex;align-items:center;justify-content:center;font-size:17px}
+.nav-name{font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:600;color:var(--ink);line-height:1.1}
+.nav-tagline{font-size:.62rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.nav-back{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--muted);font-size:.8rem;font-weight:500;transition:color .2s}
+.nav-back:hover{color:var(--sage-deep)}
+.nav-back svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.nav-step-badge{display:flex;align-items:center;gap:6px;font-size:.7rem;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.step-pip{width:8px;height:8px;border-radius:50%;background:var(--pebble)}
+.step-pip.done{background:var(--sage-deep)}
+.step-pip.active{background:var(--sage-deep);box-shadow:0 0 0 3px var(--sage-light)}
+
+/* ══ PROGRESS ══ */
+.progress-bar{height:3px;background:var(--pebble);overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--sage-deep),var(--sage));width:66%}
+
+/* ══ LAYOUT — single centred column ══ */
+.checkout-wrap{max-width:680px;margin:0 auto;padding:2.5rem 2rem 5rem}
+
+/* ══ BREADCRUMB ══ */
+.breadcrumb{display:flex;align-items:center;gap:.4rem;font-size:.72rem;color:var(--hint);margin-bottom:1.5rem}
+.breadcrumb a{color:var(--muted);text-decoration:none;font-weight:500;transition:color .2s}
+.breadcrumb a:hover{color:var(--sage-deep)}
+.breadcrumb-sep{color:var(--pebble)}
+
+/* ══ PAGE HEADING ══ */
+.page-eyebrow{font-size:.7rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--sage-deep);margin-bottom:.4rem;display:flex;align-items:center;gap:8px}
+.page-eyebrow::before{content:'';display:block;width:22px;height:1.5px;background:var(--sage-deep)}
+.page-title{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:500;color:var(--ink);line-height:1.1;letter-spacing:-.02em;margin-bottom:.3rem}
+.page-title em{font-style:italic;color:var(--sage-deep)}
+.page-sub{font-size:.84rem;color:var(--muted);margin-bottom:1.75rem;line-height:1.7}
+
+/* ══ ORDER SUMMARY CARD (top) ══ */
+.sum-panel{
+  background:var(--white);border:1.5px solid var(--pebble);border-radius:var(--r-xl);
+  overflow:hidden;box-shadow:var(--sh);margin-bottom:1.5rem;
+}
+.sum-header{background:var(--sage-deep);padding:1.15rem 1.5rem;display:flex;align-items:center;gap:.85rem}
+.sum-header-icon{font-size:1.3rem}
+.sum-header-title{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:500;color:#fff;line-height:1.1}
+.sum-header-sub{font-size:.68rem;color:rgba(255,255,255,.65);margin-top:1px}
+.sum-body{padding:1.1rem 1.5rem}
+.edit-cart-link{display:flex;align-items:center;gap:5px;font-size:.72rem;color:var(--sage-deep);font-weight:600;text-decoration:none;margin-bottom:.85rem;width:fit-content}
+.edit-cart-link:hover{text-decoration:underline}
+.edit-cart-link svg{width:13px;height:13px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sum-items{display:flex;flex-direction:column;gap:.4rem;margin-bottom:.75rem}
+.sum-item{display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem}
+.sum-item-name{font-size:.8rem;color:var(--ink2);line-height:1.4}
+.sum-item-tag{display:inline-block;background:var(--cream2);border-radius:4px;font-size:.6rem;color:var(--muted);font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:1px 5px;margin-left:4px;vertical-align:middle}
+.sum-item-qty{font-size:.7rem;color:var(--muted);margin-top:1px}
+.sum-item-price{font-family:'Cormorant Garamond',serif;font-size:1rem;font-weight:600;color:var(--ink);flex-shrink:0}
+.sum-empty{text-align:center;padding:1.25rem 1rem;color:var(--hint);font-size:.82rem;line-height:1.7}
+.sum-divider{height:1px;background:var(--cream3);margin:.85rem 0}
+.sum-line{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--muted);margin-bottom:.4rem}
+.sum-line-val{color:var(--ink2);font-weight:500}
+.sum-line.total{font-size:.88rem;font-weight:700;color:var(--ink);border-top:1px solid var(--pebble);padding-top:.7rem;margin-top:.2rem}
+.sum-line.total .sum-line-val{font-family:'Cormorant Garamond',serif;font-size:1.7rem;font-weight:600;color:var(--sage-deep);line-height:1}
+
+/* ══ FORM CARDS ══ */
+.ck-card{background:var(--white);border:1.5px solid var(--pebble);border-radius:var(--r-xl);padding:1.6rem 1.6rem;margin-bottom:1.1rem;transition:border-color .2s}
+.ck-card:focus-within{border-color:var(--sage-mid)}
+.ck-card-head{display:flex;align-items:center;gap:.8rem;margin-bottom:1.35rem;padding-bottom:.9rem;border-bottom:1px solid var(--cream3)}
+.ck-card-num{width:28px;height:28px;border-radius:50%;background:var(--sage-deep);color:#fff;font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ck-card-title{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:500;color:var(--ink)}
+.ck-card-sub{font-size:.72rem;color:var(--muted);margin-top:1px}
+
+/* ══ FORM ELEMENTS ══ */
+.f-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.f-grp{display:flex;flex-direction:column;gap:.32rem}
+.f-lbl{font-size:.71rem;font-weight:600;color:var(--ink2);letter-spacing:.03em}
+.f-in,.f-sel,.f-ta{
+  width:100%;padding:.75rem 1rem;
+  border:1.5px solid var(--pebble);border-radius:var(--r-lg);
+  font-family:inherit;font-size:.88rem;color:var(--ink);background:var(--cream);
+  transition:border-color .2s,background .2s,box-shadow .2s;outline:none;
+  -webkit-appearance:none;appearance:none;
+}
+.f-in:focus,.f-sel:focus,.f-ta:focus{border-color:var(--sage-deep);background:var(--white);box-shadow:0 0 0 3px rgba(61,97,66,.08)}
+.f-in::placeholder,.f-ta::placeholder{color:var(--hint)}
+.f-in.err,.f-sel.err{border-color:var(--danger);background:var(--danger-light)}
+.f-err{font-size:.68rem;color:var(--danger);font-weight:500;display:none;margin-top:-2px}
+.f-ta{resize:vertical;min-height:78px;line-height:1.6}
+.f-hint{font-size:.67rem;color:var(--hint);margin-top:-2px}
+.f-sel{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238B7D6B' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1rem center;padding-right:2.5rem}
+input[type="date"]{cursor:pointer}
+
+/* Phone */
+.phone-wrap{position:relative}
+.phone-pre{position:absolute;left:1rem;top:50%;transform:translateY(-50%);font-size:.88rem;color:var(--muted);font-weight:500;pointer-events:none;display:flex;align-items:center;gap:5px}
+.phone-pre::after{content:'|';color:var(--pebble);margin-left:4px}
+.f-in.phone-field{padding-left:3.8rem}
+
+/* Address + GPS */
+.addr-wrap{position:relative}
+.addr-wrap .f-in{padding-right:3rem}
+.loc-btn{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:4px;color:var(--sage-deep);border-radius:6px;display:flex;align-items:center;justify-content:center;transition:background .2s}
+.loc-btn:hover{background:var(--sage-light)}
+.loc-btn svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.loc-btn.loading svg{animation:locSpin .8s linear infinite;stroke:var(--gold)}
+@keyframes locSpin{to{transform:rotate(360deg)}}
+.loc-status{font-size:.68rem;margin-top:4px;font-weight:500;display:none;align-items:center;gap:5px}
+.loc-status.ok{color:var(--sage-deep);display:flex}
+.loc-status.err{color:var(--danger);display:flex}
+
+/* Express toggle */
+.express-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;background:var(--gold-light);border:1.5px solid var(--gold-mid);border-radius:var(--r-lg);padding:.85rem 1.1rem;margin-top:1rem}
+.exp-title{font-size:.83rem;font-weight:600;color:var(--ink2);margin-bottom:2px}
+.exp-sub{font-size:.71rem;color:var(--muted)}
+.tog{position:relative;display:inline-block;width:44px;height:24px;flex-shrink:0;cursor:pointer}
+.tog input{opacity:0;width:0;height:0}
+.tog-track{position:absolute;inset:0;border-radius:100px;background:var(--pebble);transition:background .25s}
+.tog input:checked ~ .tog-track{background:var(--sage-deep)}
+.tog-thumb{position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:var(--sh-sm);transition:transform .25s}
+.tog input:checked ~ .tog-thumb{transform:translateX(20px)}
+
+/* ══ CONFIRM BUTTON (bottom) ══ */
+.confirm-section{margin-top:1.5rem}
+.cta-btn{
+  width:100%;padding:1.15rem;background:var(--sage-deep);color:#fff;border:none;
+  border-radius:var(--r-xl);font-size:.95rem;font-weight:700;cursor:pointer;font-family:inherit;
+  letter-spacing:.04em;display:flex;align-items:center;justify-content:center;gap:9px;
+  box-shadow:0 4px 20px rgba(61,97,66,.3);transition:all .25s;
+  -webkit-tap-highlight-color:transparent;
+}
+.cta-btn:hover{background:var(--sage);transform:translateY(-2px);box-shadow:0 8px 28px rgba(61,97,66,.35)}
+.cta-btn:active{transform:translateY(0)}
+.cta-btn:disabled{background:var(--stone);box-shadow:none;cursor:not-allowed;transform:none}
+.cta-note{font-size:.68rem;color:var(--hint);text-align:center;margin-top:.65rem;line-height:1.5}
+.trust-badges{display:flex;flex-wrap:wrap;gap:.65rem 1.5rem;margin-top:1.1rem;justify-content:center}
+.trust-badge{display:flex;align-items:center;gap:.5rem;font-size:.71rem;color:var(--muted)}
+.trust-badge svg{width:13px;height:13px;stroke:var(--sage-deep);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+
+/* ══ MODAL ══ */
+.modal-ov{display:none;position:fixed;inset:0;z-index:300;background:rgba(28,20,16,.55);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:1.25rem}
+.modal-ov.show{display:flex;animation:fadeIn .3s}
+.modal{background:var(--white);border-radius:var(--r-2xl);padding:2.75rem 2.25rem;max-width:460px;width:100%;text-align:center;box-shadow:var(--sh-lg);animation:popIn .4s cubic-bezier(.34,1.56,.64,1);max-height:90vh;overflow-y:auto}
+.modal-ic{width:68px;height:68px;border-radius:50%;background:var(--sage-light);margin:0 auto 1.35rem;display:flex;align-items:center;justify-content:center;font-size:2rem;box-shadow:0 4px 20px rgba(61,97,66,.15)}
+.modal h2{font-family:'Cormorant Garamond',serif;font-size:1.9rem;font-weight:500;color:var(--ink);margin-bottom:.4rem}
+.modal-p{font-size:.85rem;color:var(--muted);line-height:1.6}
+.modal-ref{background:var(--cream2);border:1px solid var(--pebble);border-radius:var(--r-lg);padding:.9rem;margin:1.1rem 0;text-align:left}
+.modal-ref-lbl{font-size:.65rem;font-weight:700;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.modal-ref-val{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:600;color:var(--sage-deep)}
+.modal-det{background:var(--cream);border-radius:var(--r-lg);padding:.9rem 1.1rem;text-align:left;font-size:.8rem;color:var(--muted);line-height:2;margin-bottom:1.1rem}
+.modal-det strong{color:var(--ink2)}
+.modal-close{background:var(--sage-deep);color:#fff;border:none;padding:.8rem 2.25rem;border-radius:100px;font-size:.85rem;font-weight:600;font-family:inherit;cursor:pointer;transition:all .2s}
+.modal-close:hover{background:var(--sage)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes popIn{from{transform:scale(.85) translateY(12px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+
+/* ══ TOAST ══ */
+#toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:.7rem 1.35rem;border-radius:100px;font-size:.82rem;font-weight:500;z-index:400;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Floating WA */
+.wa-fab{position:fixed;bottom:1.75rem;right:1.75rem;z-index:99;width:52px;height:52px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;font-size:1.4rem;text-decoration:none;box-shadow:0 4px 20px rgba(37,211,102,.45);transition:all .2s;animation:waPulse 3s ease-in-out infinite}
+.wa-fab:hover{transform:scale(1.1)}
+@keyframes waPulse{0%,100%{box-shadow:0 4px 20px rgba(37,211,102,.45)}50%{box-shadow:0 4px 32px rgba(37,211,102,.7)}}
+
+/* ══ RESPONSIVE ══ */
+@media(max-width:720px){
+  .checkout-wrap{padding:1.5rem 1.1rem 5rem}
+  nav{padding:0 1.1rem}
+}
+@media(max-width:640px){
+  nav{padding:0 1rem;height:56px}
+  :root{--nav-h:56px}
+  .checkout-wrap{padding:1.1rem 1rem 5rem}
+  .ck-card{padding:1.25rem 1.1rem}
+  .f-row{grid-template-columns:1fr}
+  .f-in,.f-sel,.f-ta{font-size:1rem;padding:.82rem .9rem}
+  .page-title{font-size:1.85rem}
+  .modal-ov{align-items:flex-end}
+  .modal{border-radius:var(--r-2xl) var(--r-2xl) 0 0;max-height:85vh;padding:2rem 1.35rem}
+  .nav-step-badge{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ NAV ══ -->
+<nav>
+  <a class="nav-brand" href="index.html">
+    <div class="nav-logo">🧺</div>
+    <div>
+      <div class="nav-name">Fresh &amp; Fold</div>
+      <div class="nav-tagline">Triplicane's Laundry</div>
+    </div>
+  </a>
+  <div class="nav-step-badge">
+    <span>Select</span>
+    <div class="step-pip done"></div>
+    <span>Checkout</span>
+    <div class="step-pip active"></div>
+    <span>Confirm</span>
+    <div class="step-pip"></div>
+  </div>
+  <a class="nav-back" href="index.html#prices">
+    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+    Back
+  </a>
+</nav>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+
+<!-- ══ CHECKOUT ══ -->
+<div class="checkout-wrap">
+
+  <!-- Breadcrumb -->
+  <div class="breadcrumb">
+    <a href="index.html">Home</a>
+    <span class="breadcrumb-sep">›</span>
+    <a href="index.html#prices">Select Items</a>
+    <span class="breadcrumb-sep">›</span>
+    <span>Checkout</span>
+  </div>
+
+  <div class="page-eyebrow">Step 2 of 3</div>
+  <h1 class="page-title">Your <em>Details</em></h1>
+  <p class="page-sub">Fill in your contact and pickup information. We'll confirm via WhatsApp within 15 minutes.</p>
+
+  <!-- ══ 1 · ORDER SUMMARY (top) ══ -->
+  <div class="sum-panel">
+    <div class="sum-header">
+      <div class="sum-header-icon">🧺</div>
+      <div>
+        <div class="sum-header-title">Your Order</div>
+        <div class="sum-header-sub" id="sum-count-label">No items selected</div>
+      </div>
+    </div>
+    <div class="sum-body">
+      <a class="edit-cart-link" href="index.html#prices">
+        <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        Edit items
+      </a>
+      <div class="sum-items" id="sum-items">
+        <div class="sum-empty">No items added yet. Go back to select items.</div>
+      </div>
+      <div class="sum-divider"></div>
+      <div class="sum-line">
+        <span>Subtotal</span>
+        <span class="sum-line-val" id="sum-subtotal">₹0</span>
+      </div>
+      <div class="sum-line" id="sum-express-line" style="display:none">
+        <span style="color:var(--gold);font-weight:600">⚡ Express</span>
+        <span class="sum-line-val" style="color:var(--gold)">+₹75</span>
+      </div>
+      <div class="sum-line">
+        <span>Pickup &amp; Delivery</span>
+        <span class="sum-line-val" id="sum-delivery">Free</span>
+      </div>
+      <div class="sum-line total">
+        <span>Total</span>
+        <span class="sum-line-val" id="sum-total">₹0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ 2 · CONTACT DETAILS ══ -->
+  <div class="ck-card">
+    <div class="ck-card-head">
+      <div class="ck-card-num">1</div>
+      <div>
+        <div class="ck-card-title">Contact Details</div>
+        <div class="ck-card-sub">We'll send booking confirmation to your WhatsApp</div>
+      </div>
+    </div>
+    <div class="f-row">
+      <div class="f-grp">
+        <label class="f-lbl" for="ck-name">Full Name</label>
+        <input class="f-in" type="text" id="ck-name" placeholder="Your full name" autocomplete="name">
+        <div class="f-err" id="err-ck-name">Please enter your full name.</div>
+      </div>
+      <div class="f-grp">
+        <label class="f-lbl" for="ck-phone">WhatsApp Number</label>
+        <div class="phone-wrap">
+          <div class="phone-pre">+91</div>
+          <input class="f-in phone-field" type="tel" id="ck-phone" placeholder="9XXXXXXXXX" maxlength="10" autocomplete="tel" inputmode="numeric">
+        </div>
+        <div class="f-err" id="err-ck-phone">Enter a valid 10-digit mobile number.</div>
+      </div>
+    </div>
+    <div class="f-grp" style="margin-top:1rem">
+      <label class="f-lbl" for="ck-email">Email Address <span style="color:var(--hint);font-weight:400">(optional)</span></label>
+      <input class="f-in" type="email" id="ck-email" placeholder="you@email.com" autocomplete="email">
+      <div class="f-hint">We'll email your order receipt if provided.</div>
+    </div>
+  </div>
+
+  <!-- ══ 3 · PICKUP DETAILS ══ -->
+  <div class="ck-card">
+    <div class="ck-card-head">
+      <div class="ck-card-num">2</div>
+      <div>
+        <div class="ck-card-title">Pickup Address &amp; Date</div>
+        <div class="ck-card-sub">Free pickup from your doorstep</div>
+      </div>
+    </div>
+    <div class="f-grp">
+      <label class="f-lbl" for="ck-address">Pickup Address</label>
+      <div class="addr-wrap">
+        <input class="f-in" type="text" id="ck-address" placeholder="Flat no., Building, Street, Triplicane…" autocomplete="street-address">
+        <button type="button" class="loc-btn" id="loc-btn" onclick="useMyLocation()" title="Use my current location">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8" opacity=".3"/></svg>
+        </button>
+      </div>
+      <div class="loc-status" id="loc-status">
+        <svg viewBox="0 0 24 24" width="13" height="13" style="stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round"><polyline points="20 6 9 17 4 12"/></svg>
+        <span id="loc-status-text">Location detected</span>
+      </div>
+      <div class="f-err" id="err-ck-address">Please enter your pickup address.</div>
+    </div>
+    <div class="f-row" style="margin-top:1rem">
+      <div class="f-grp">
+        <label class="f-lbl" for="ck-date">Pickup Date</label>
+        <input class="f-in" type="date" id="ck-date">
+        <div class="f-err" id="err-ck-date">Please select a pickup date.</div>
+      </div>
+      <div class="f-grp">
+        <label class="f-lbl" for="ck-slot">Preferred Time Slot</label>
+        <select class="f-sel" id="ck-slot">
+          <option value="">Select a time slot</option>
+          <option value="7am-10am">7:00 AM – 10:00 AM</option>
+          <option value="10am-1pm">10:00 AM – 1:00 PM</option>
+          <option value="1pm-4pm">1:00 PM – 4:00 PM</option>
+          <option value="4pm-7pm">4:00 PM – 7:00 PM</option>
+        </select>
+      </div>
+    </div>
+    <!-- Express toggle -->
+    <div class="express-row">
+      <div>
+        <div class="exp-title">
+          <i data-lucide="zap" style="width:14px;height:14px;stroke:var(--gold);stroke-width:2.5;vertical-align:middle;margin-right:5px"></i>
+          Same Day Express Delivery
+        </div>
+        <div class="exp-sub">+₹75 · Delivery back by 6 pm today</div>
+      </div>
+      <label class="tog">
+        <input type="checkbox" id="express-toggle" onchange="updateTotal()">
+        <span class="tog-track"></span>
+        <span class="tog-thumb"></span>
+      </label>
+    </div>
+  </div>
+
+  <!-- ══ 4 · SPECIAL INSTRUCTIONS ══ -->
+  <div class="ck-card">
+    <div class="ck-card-head">
+      <div class="ck-card-num">3</div>
+      <div>
+        <div class="ck-card-title">Special Instructions</div>
+        <div class="ck-card-sub">Delicate fabrics, stain notes, or anything we should know</div>
+      </div>
+    </div>
+    <div class="f-grp">
+      <label class="f-lbl" for="ck-notes">Notes <span style="color:var(--hint);font-weight:400">(optional)</span></label>
+      <textarea class="f-ta" id="ck-notes" placeholder="e.g. Silk sarees need extra care, stain on collar of white shirt…"></textarea>
+    </div>
+  </div>
+
+  <!-- ══ CONFIRM PICKUP BUTTON (bottom) ══ -->
+  <div class="confirm-section">
+    <button class="cta-btn" id="confirm-btn" onclick="submitOrder()">
+      <i data-lucide="check-circle" style="width:19px;height:19px;stroke:currentColor;stroke-width:2.5"></i>
+      Confirm Pickup
+    </button>
+    <div class="cta-note">Confirmation via WhatsApp · Payment on delivery only</div>
+    <div class="trust-badges">
+      <div class="trust-badge">
+        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        No advance payment
+      </div>
+      <div class="trust-badge">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        7 AM – 9 PM daily
+      </div>
+      <div class="trust-badge">
+        <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        Triplicane &amp; nearby
+      </div>
+    </div>
+  </div>
+
+</div><!-- /checkout-wrap -->
+
+<!-- WhatsApp FAB -->
+<a class="wa-fab" href="https://wa.me/919XXXXXXXXX" target="_blank" rel="noopener" title="Chat on WhatsApp">💬</a>
+
+<!-- ══ SUCCESS MODAL ══ -->
+<div class="modal-ov" id="modal-ov">
+  <div class="modal">
+    <div class="modal-ic">✅</div>
+    <h2>Order Confirmed!</h2>
+    <p class="modal-p">Your booking is received. We'll confirm via WhatsApp within 15 minutes.</p>
+    <div class="modal-ref">
+      <div class="modal-ref-lbl">Order Reference</div>
+      <div class="modal-ref-val" id="modal-id">FF-000000</div>
+    </div>
+    <div class="modal-det" id="modal-det"></div>
+    <button class="modal-close" onclick="closeModal()">Done</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+let cart = {};
+let selectedPkg = null;
+
+function loadCart() {
+  try {
+    const raw = sessionStorage.getItem('ff_cart');
+    if (raw) cart = JSON.parse(raw);
+    const pkg = sessionStorage.getItem('ff_pkg');
+    if (pkg) selectedPkg = JSON.parse(pkg);
+  } catch(e) { cart = {}; }
+}
+
+function renderSummary() {
+  const items = Object.values(cart);
+  const svcLabels = { iron:'Iron Only', wash:'Wash+Iron', dry:'Dry Clean', home:'Household' };
+  const totalQty = items.reduce((s,i) => s + i.qty, 0);
+  document.getElementById('sum-count-label').textContent =
+    totalQty > 0 ? `${totalQty} item${totalQty > 1 ? 's' : ''} selected` : 'No items selected';
+
+  const container = document.getElementById('sum-items');
+  if (items.length === 0 && !selectedPkg) {
+    container.innerHTML = `<div class="sum-empty">No items added yet. Go back to select items.</div>`;
+  } else {
+    let html = '';
+    if (selectedPkg) {
+      html += `<div class="sum-item"><div><div class="sum-item-name">${selectedPkg.label} <span class="sum-item-tag">Package</span></div><div class="sum-item-qty">Monthly plan</div></div><div class="sum-item-price">₹${selectedPkg.price}</div></div>`;
+    }
+    items.forEach(i => {
+      html += `<div class="sum-item"><div><div class="sum-item-name">${i.name} <span class="sum-item-tag">${svcLabels[i.service]||i.service}</span></div><div class="sum-item-qty">Qty: ${i.qty}</div></div><div class="sum-item-price">₹${i.price * i.qty}</div></div>`;
+    });
+    container.innerHTML = html;
+  }
+  updateTotal();
+}
+
+function updateTotal() {
+  const items = Object.values(cart);
+  const express = document.getElementById('express-toggle').checked;
+  let subtotal = items.reduce((s,i) => s + i.price*i.qty, 0);
+  if (selectedPkg) subtotal += selectedPkg.price;
+  const total = subtotal + (express ? 75 : 0);
+  document.getElementById('sum-subtotal').textContent = '₹' + subtotal;
+  document.getElementById('sum-total').textContent = '₹' + total;
+  document.getElementById('sum-express-line').style.display = express ? 'flex' : 'none';
+  const totalQty = items.reduce((s,i) => s + i.qty, 0);
+  document.getElementById('sum-delivery').textContent = totalQty >= 5 || selectedPkg ? 'Free' : '₹20';
+}
+
+function useMyLocation() {
+  if (!navigator.geolocation) { showToast('Geolocation not supported.'); return; }
+  const btn = document.getElementById('loc-btn');
+  const input = document.getElementById('ck-address');
+  const status = document.getElementById('loc-status');
+  btn.classList.add('loading'); btn.disabled = true;
+  status.className = 'loc-status';
+  navigator.geolocation.getCurrentPosition(
+    async pos => {
+      const { latitude: lat, longitude: lon } = pos.coords;
+      try {
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&addressdetails=1&zoom=18`,
+          { headers: { 'Accept-Language': 'en', 'User-Agent': 'FreshAndFold-Laundry/1.0' } }
+        );
+        const data = await res.json();
+        const a = data.address || {};
+        const street = a.road || a.pedestrian || a.footway || a.path || a.residential || a.service || '';
+        const locality = a.neighbourhood || a.suburb || a.village || a.hamlet || a.quarter || '';
+        const city = a.city || a.town || a.county || '';
+        const postcode = a.postcode || '';
+        let finalStreet = street;
+        if (!finalStreet && data.display_name) {
+          const tokens = data.display_name.split(', ');
+          const skipFirst = a.amenity || a.building || a.office || a.man_made || a.tourism;
+          if (skipFirst && tokens.length > 1) {
+            const candidate = tokens[1];
+            if (!/^\d+$|^India$|^Tamil Nadu$|^Chennai$/.test(candidate)) finalStreet = candidate;
+          }
+        }
+        const seen = new Set();
+        const parts = [finalStreet, locality, city, postcode].filter(v => v && !seen.has(v) && seen.add(v));
+        let addr = parts.length >= 2 ? parts.join(', ') : (data.display_name || '').split(', ').slice(0,-2).slice(0,5).join(', ');
+        input.value = addr;
+        input.classList.remove('err');
+        document.getElementById('err-ck-address').style.display = 'none';
+        status.className = 'loc-status ok';
+        document.getElementById('loc-status-text').textContent = 'Location detected — add flat/building number above';
+        input.focus(); input.setSelectionRange(0,0);
+      } catch {
+        status.className = 'loc-status err';
+        document.getElementById('loc-status-text').textContent = 'Could not fetch address. Please type manually.';
+      }
+      btn.classList.remove('loading'); btn.disabled = false;
+    },
+    err => {
+      btn.classList.remove('loading'); btn.disabled = false;
+      const msgs = { 1:'Location permission denied.', 2:'Location unavailable.', 3:'Request timed out.' };
+      status.className = 'loc-status err';
+      document.getElementById('loc-status-text').textContent = msgs[err.code] || 'Could not get location.';
+    },
+    { timeout:10000, maximumAge:60000 }
+  );
+}
+
+function validate() {
+  let ok = true;
+  const checks = [
+    { id:'ck-name',    err:'err-ck-name',    fn: v => v.trim().length > 1 },
+    { id:'ck-phone',   err:'err-ck-phone',   fn: v => /^[6-9]\d{9}$/.test(v.trim()) },
+    { id:'ck-address', err:'err-ck-address', fn: v => v.trim().length > 5 },
+    { id:'ck-date',    err:'err-ck-date',    fn: v => !!v },
+  ];
+  checks.forEach(({ id, err, fn }) => {
+    const el = document.getElementById(id);
+    const errEl = document.getElementById(err);
+    if (!fn(el.value)) { el.classList.add('err'); errEl.style.display = 'block'; ok = false; }
+    else { el.classList.remove('err'); errEl.style.display = 'none'; }
+  });
+  const items = Object.values(cart);
+  const express = document.getElementById('express-toggle').checked;
+  const total = items.reduce((s,i) => s + i.price*i.qty, 0) + (selectedPkg ? selectedPkg.price : 0) + (express ? 75 : 0);
+  if (items.length === 0 && !selectedPkg) { showToast('Your cart is empty. Please go back and select items.'); ok = false; }
+  else if (total > 0 && total < 80) { showToast('Minimum order value is ₹80.'); ok = false; }
+  return ok;
+}
+
+function submitOrder() {
+  if (!validate()) return;
+  const btn = document.getElementById('confirm-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<i data-lucide="loader" style="width:18px;height:18px;stroke:currentColor;stroke-width:2.5;animation:locSpin .8s linear infinite"></i> Processing…';
+
+  const name    = document.getElementById('ck-name').value.trim();
+  const phone   = document.getElementById('ck-phone').value.trim();
+  const email   = document.getElementById('ck-email').value.trim();
+  const address = document.getElementById('ck-address').value.trim();
+  const date    = document.getElementById('ck-date').value;
+  const slot    = document.getElementById('ck-slot').value;
+  const notes   = document.getElementById('ck-notes').value.trim();
+  const express = document.getElementById('express-toggle').checked;
+  const items   = Object.values(cart);
+  const total   = items.reduce((s,i) => s + i.price*i.qty, 0) + (selectedPkg ? selectedPkg.price : 0) + (express ? 75 : 0);
+  const orderId = 'FF-' + Date.now().toString().slice(-6);
+  const svcLabels = { iron:'Iron Only', wash:'Wash+Iron', dry:'Dry Clean', home:'Household' };
+  const itemsStr  = items.map(i => `${i.name} ×${i.qty} (${svcLabels[i.service]||i.service})`).join('; ');
+
+  let det = `<strong>Name:</strong> ${name}<br><strong>Phone:</strong> +91 ${phone}<br>`;
+  if (email) det += `<strong>Email:</strong> ${email}<br>`;
+  det += `<strong>Address:</strong> ${address}<br><strong>Pickup Date:</strong> ${date}`;
+  if (slot) det += `<br><strong>Time Slot:</strong> ${slot}`;
+  det += `<br><strong>Payment:</strong> On Delivery`;
+  if (selectedPkg) det += `<br><strong>Package:</strong> ${selectedPkg.label}`;
+  if (items.length) det += `<br><strong>Items:</strong> ${items.map(i=>`${i.name} ×${i.qty}`).join(', ')}`;
+  if (express) det += `<br><strong>Express:</strong> Yes (+₹75)`;
+  if (notes)   det += `<br><strong>Notes:</strong> ${notes}`;
+  if (total > 0) det += `<br><strong>Total:</strong> ₹${total}`;
+
+  document.getElementById('modal-id').textContent = orderId;
+  document.getElementById('modal-det').innerHTML = det;
+
+  const SHEET_URL = 'YOUR_APPS_SCRIPT_WEB_APP_URL';
+  if (SHEET_URL && SHEET_URL !== 'YOUR_APPS_SCRIPT_WEB_APP_URL') {
+    const params = new URLSearchParams({ orderId, timestamp: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }), name, phone, address, date, items: itemsStr, pkg: selectedPkg ? selectedPkg.label : '', express: express ? 'Yes' : 'No', total: String(total), notes, source: 'checkout-page' });
+    fetch(SHEET_URL + '?' + params.toString(), { method:'GET', mode:'no-cors' }).catch(()=>{});
+  }
+
+  setTimeout(() => {
+    document.getElementById('modal-ov').classList.add('show');
+    btn.disabled = false;
+    btn.innerHTML = '<i data-lucide="check-circle" style="width:19px;height:19px;stroke:currentColor;stroke-width:2.5"></i> Confirm Pickup';
+    if (window.lucide) lucide.createIcons();
+  }, 600);
+}
+
+function closeModal() {
+  document.getElementById('modal-ov').classList.remove('show');
+  sessionStorage.removeItem('ff_cart');
+  sessionStorage.removeItem('ff_pkg');
+  cart = {}; selectedPkg = null;
+  setTimeout(() => { window.location.href = 'index.html'; }, 300);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+['ck-name','ck-phone','ck-address','ck-date'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('input', () => {
+    el.classList.remove('err');
+    const errEl = document.getElementById('err-' + id);
+    if (errEl) errEl.style.display = 'none';
+  });
+});
+
+(function init() {
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('ck-date').setAttribute('min', today);
+  document.getElementById('ck-date').value = today;
+  loadCart();
+  renderSummary();
+  lucide.createIcons();
+})();
+</script>
+</body>
+</html>
